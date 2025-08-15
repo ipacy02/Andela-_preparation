@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo">🏝️</div>
+      <div class="title">
+        <h1>Leave Management System</h1>
+        <p>Request, track, and approve leave with ease</p>
+      </div>
+    </div>
+    <div class="session-controls">
+      <div class="control">
+        <label for="roleSelect">Role</label>
+        <select id="roleSelect">
+          <option value="employee">Employee</option>
+          <option value="manager">Manager</option>
+        </select>
+      </div>
+      <div class="control" id="employeeChooser">
+        <label for="employeeSelect">Employee</label>
+        <select id="employeeSelect"></select>
+        <button id="addEmployeeBtn" class="btn btn-secondary">+ Add</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section id="employeeView" class="view">
+      <div class="section-header">
+        <h2>My Dashboard</h2>
+        <div class="actions">
+          <button id="openRequestFormBtn" class="btn btn-primary">+ New Leave Request</button>
+        </div>
+      </div>
+
+      <div id="balanceCards" class="cards"></div>
+
+      <div class="section-header compact">
+        <h3>My Requests</h3>
+        <div class="filters">
+          <select id="myStatusFilter">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <select id="myTypeFilter">
+            <option value="">All Types</option>
+            <option value="Annual">Annual</option>
+            <option value="Sick">Sick</option>
+            <option value="Unpaid">Unpaid</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="myRequestsTable" class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Type</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Days</th>
+              <th>Status</th>
+              <th>Reason</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="managerView" class="view hidden">
+      <div class="section-header">
+        <h2>Manager Console</h2>
+        <div class="actions">
+          <button id="openManageEmployeesBtn" class="btn btn-secondary">Manage Employees</button>
+          <button id="exportCsvBtn" class="btn btn-outline">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="filters toolbar">
+        <select id="mgrEmployeeFilter"></select>
+        <select id="mgrStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <select id="mgrTypeFilter">
+          <option value="">All Types</option>
+          <option value="Annual">Annual</option>
+          <option value="Sick">Sick</option>
+          <option value="Unpaid">Unpaid</option>
+        </select>
+        <input type="date" id="mgrStartFilter">
+        <input type="date" id="mgrEndFilter">
+        <button id="mgrClearFiltersBtn" class="btn btn-light">Clear</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="allRequestsTable" class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Employee</th>
+              <th>Type</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Days</th>
+              <th>Status</th>
+              <th>Reason</th>
+              <th>Decision</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+  <div id="requestModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="requestModalTitle">New Leave Request</h3>
+        <button class="icon-btn" data-close-modal="requestModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="requestForm">
+          <div class="form-row">
+            <div class="form-control">
+              <label for="requestEmployee">Employee</label>
+              <select id="requestEmployee"></select>
+            </div>
+            <div class="form-control">
+              <label for="leaveType">Leave Type</label>
+              <select id="leaveType" required>
+                <option value="Annual">Annual</option>
+                <option value="Sick">Sick</option>
+                <option value="Unpaid">Unpaid</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-control">
+              <label for="startDate">Start Date</label>
+              <input type="date" id="startDate" required>
+            </div>
+            <div class="form-control">
+              <label for="endDate">End Date</label>
+              <input type="date" id="endDate" required>
+            </div>
+            <div class="form-control">
+              <label for="calculatedDays">Business Days</label>
+              <input type="text" id="calculatedDays" disabled>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-control full">
+              <label for="reason">Reason</label>
+              <textarea id="reason" rows="3" placeholder="Optional"></textarea>
+            </div>
+          </div>
+          <div id="requestValidation" class="validation"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" data-close-modal="requestModal">Cancel</button>
+        <button id="submitRequestBtn" class="btn btn-primary">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="employeesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="employeesModalTitle">
+    <div class="modal-content large">
+      <div class="modal-header">
+        <h3 id="employeesModalTitle">Manage Employees</h3>
+        <button class="icon-btn" data-close-modal="employeesModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="toolbar">
+          <button id="addEmployeeInlineBtn" class="btn btn-primary">+ Add Employee</button>
+          <div class="spacer"></div>
+          <label class="inline">Year <input type="number" id="balancesYearInput" min="2000" max="2100"></label>
+        </div>
+        <div class="table-wrapper">
+          <table id="employeesTable" class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Annual Balance</th>
+                <th>Sick Balance</th>
+                <th>Unpaid Balance</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-light" data-close-modal="employeesModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
